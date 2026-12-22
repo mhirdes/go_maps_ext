@@ -6,11 +6,12 @@ class Double6Evaluator
 {
     public function returnFieldJS(): string
     {
-        return 'return parseFloat(value).toFixed(6);';
+        return 'return parseFloat(String(value).trim().replace(/^([+-]?\d+),(\d+)$/, "$1.$2")).toFixed(6);';
     }
 
     public function evaluateFieldValue(string $value, string $is_in, bool &$set): string
     {
-        return sprintf('%01.6f', $value);
+        $value = preg_replace('/^([+-]?\d+),(\d+)$/', '$1.$2', trim($value));
+        return sprintf('%01.6F', $value);
     }
 }
