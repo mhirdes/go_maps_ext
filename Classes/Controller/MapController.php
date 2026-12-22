@@ -62,7 +62,7 @@ class MapController extends ActionController
             $this->googleMapsLibrary .= '&key=' . $apiKey;
         }
 
-        if ($this->settings['forceLanguage']) {
+        if (!empty($this->settings['forceLanguage'])) {
             /** @var SiteLanguage $language */
             $language = $GLOBALS['TYPO3_REQUEST']->getAttribute('language');
             $this->googleMapsLibrary .= '&language=' . $language->getLocale()->getLanguageCode();
@@ -77,7 +77,8 @@ class MapController extends ActionController
             true
         );
 
-        if (!$this->settings['preview']['enabled'] && !$extConf['include_google_api_manually']) {
+        $previewEnabled = !empty($this->settings['preview']['enabled']);
+        if (!$previewEnabled && !$extConf['include_google_api_manually']) {
             $pageRenderer->addJsFooterInlineCode(
                 'txGoMapsExtLibrary',
                 'window.txGoMapsExtLibrary = "' . $this->googleMapsLibrary . '";',
@@ -93,7 +94,7 @@ class MapController extends ActionController
             $scripts[] = $pathPrefix . 'Resources/Public/Scripts/markerclusterer_compiled.js';
             $scripts[] = $pathPrefix . 'Resources/Public/Scripts/gomapsext.js';
 
-            if ($this->settings['preview']['enabled']) {
+            if ($previewEnabled) {
                 $scripts[] = $pathPrefix . 'Resources/Public/Scripts/gomapsext.preview.js';
             }
 
@@ -185,7 +186,7 @@ class MapController extends ActionController
      */
     protected function getFinalApiKey(): string
     {
-        if (isset($this->settings['ff']) && is_array($this->settings['ff']) && $this->settings['ff']['apiKey']) {
+        if (isset($this->settings['ff']) && is_array($this->settings['ff']) && !empty($this->settings['ff']['apiKey'])) {
             $apiKeyRecord = $this->keyRepository->findByUid((int)$this->settings['ff']['apiKey']);
             if ($apiKeyRecord) {
                 return $apiKeyRecord->getApiKey();
@@ -194,6 +195,6 @@ class MapController extends ActionController
 
         // retrieve apiKey from site settings or TypoScript
         return $this->request->getAttribute('site')->getConfiguration()['settings']['plugin']['tx_gomapsext']['settings']['apiKey'] ??
-            $this->settings['apiKey'] ?: '';
+            ($this->settings['apiKey'] ?? '');
     }
 }
